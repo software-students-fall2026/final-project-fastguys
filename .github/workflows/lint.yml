@@ -1,0 +1,45 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install game engine dependencies
+        working-directory: game-engine
+        run: |
+          python -m pip install pipenv
+          pipenv sync --dev --system
+
+      - name: Install web app dependencies
+        if: hashFiles('web-app/Pipfile.lock') != ''
+        working-directory: web-app
+        run: pipenv sync --system
+
+      - name: Check formatting with Black
+        run: python -m black --check --diff game-engine web-app
+
+      - name: Run Pylint on game engine
+        working-directory: game-engine
+        run: PYTHONPATH="$PWD" python -m pylint --source-roots="$PWD" ./*.py tests
+
+      - name: Run Pylint on web app
+        working-directory: web-app
+        run: PYTHONPATH="$PWD" python -m pylint --source-roots="$PWD" ./*.py tests
