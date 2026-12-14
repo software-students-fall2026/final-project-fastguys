@@ -1,4 +1,5 @@
-# game engine using Flask
+"""Flask application for the game engine."""
+
 from flask import Flask, jsonify
 
 app = Flask(__name__)
@@ -6,7 +7,7 @@ app = Flask(__name__)
 
 @app.route("/health", methods=["GET"])
 def health():
-    # testing the health endpoint
+    """Return the health status of the game engine."""
     return jsonify({"status": "good"}), 200
 
 

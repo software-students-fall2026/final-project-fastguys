@@ -1,9 +1,10 @@
-# test for the game engine
+"""Tests for the game engine Flask application."""
+
 from app import app
 
 
 def test_health():
-    # testing the health endpoint
+    """Verify that the health endpoint returns a successful response."""
     client = app.test_client()
     response = client.get("/health")
 
