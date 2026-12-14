@@ -3,15 +3,13 @@
 import os
 
 from flask import Flask, render_template
-from pymongo import MongoClient
+
+from db import connect
 
 app = Flask(__name__)
 
-MONGO_URI = os.getenv("MONGO_URI")
-DB_NAME = os.getenv("DB_NAME")
 GAME_ENGINE_URL = os.getenv("GAME_ENGINE_URL")
-client = MongoClient(MONGO_URI)
-db = client[DB_NAME] if DB_NAME else client["gamble"]
+db = connect()
 
 
 @app.route("/")
