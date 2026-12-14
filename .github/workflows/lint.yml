@@ -31,7 +31,7 @@ jobs:
       - name: Install web app dependencies
         if: hashFiles('web-app/Pipfile.lock') != ''
         working-directory: web-app
-        run: pipenv sync --system
+        run: pipenv sync --dev --system
 
       - name: Check formatting with Black
         run: python -m black --check --diff game-engine web-app
