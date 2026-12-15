@@ -1,1 +1,34 @@
-test
+{% extends 'base.html' %} 
+
+{% block container %}
+
+<div class="home">
+    <div class="web-enclosure">
+        <h1>CHANCE GAMES</h1>
+        <div class="play-table">
+            <div class="play-area">
+                <div class="dual-display">
+                    <div class="col-display">
+                        <button>
+                            Play
+                        </button>
+                        <button>
+                            Leaderboard
+                        </button>
+                    </div>
+                    <div class="vertical-line"></div>
+                    <div class="col-display">
+                        <a href="{{ url_for('coinflip') }}">Coin Flip</a>
+                        <a href="{{ url_for('diceroll') }}">Dice Roll</a>
+                        <a href="{{ url_for('rockpaperscissors') }}">Rock Paper Scissors</a>
+                        <a href="{{ url_for('roulette') }}">Roulette</a>
+                        <a href="{{ url_for('blackjack') }}">Blackjack</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
