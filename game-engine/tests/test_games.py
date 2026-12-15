@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 import pytest
-from games import coin_flip, rps, dice_roll
+from games import coin_flip, rps, dice_roll, lucky_number
 
 
 @pytest.mark.parametrize(
@@ -89,3 +89,34 @@ def test_dice_roll_invalid(choice):
     with patch("games.random.randint"):
         with pytest.raises(ValueError):
             dice_roll(choice)
+
+
+@pytest.mark.parametrize(
+    "choice, result, expected_win",
+    [
+        (1, 1, True),
+        (100, 100, True),
+        (67, 67, True),
+        (1, 100, False),
+        (100, 1, False),
+        (67, 68, False),
+    ],
+)
+def test_lucky_number(choice, result, expected_win):
+    """Check wins, losses and accepted range for lucky number game"""
+    with patch("games.random.randint", return_value=result) as draw:
+        outcome = lucky_number(choice)
+
+    draw.assert_called_once_with(1, 100)
+    assert outcome == {
+        "player_choice": choice,
+        "result": result,
+        "win": expected_win,
+    }
+
+
+@pytest.mark.parametrize("choice", [0, 101, -1, "four", 3.5, None, True])
+def test_lucky_number_invalid(choice):
+    """Reject invalid guesses."""
+    with pytest.raises(ValueError):
+        lucky_number(choice)
