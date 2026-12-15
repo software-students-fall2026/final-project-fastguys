@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 import pytest
-from games import coin_flip, rps
+from games import coin_flip, rps, dice_roll
 
 
 @pytest.mark.parametrize(
@@ -62,5 +62,30 @@ def test_rps(player, computer, expected):
 @pytest.mark.parametrize("choice", ["test", "", None, 123])
 def test_rps_invalid(choice):
     """Reject invalid moves."""
+
     with pytest.raises(ValueError):
         rps(choice)
+
+
+@pytest.mark.parametrize("choice", range(1, 7))
+@pytest.mark.parametrize("result", range(1, 7))
+def test_dice_roll(choice, result):
+    """Checking all possible outcomes for dice roll"""
+
+    with patch("random.randint", return_value=result):
+        outcome = dice_roll(choice)
+
+    assert outcome == {
+        "player_choice": choice,
+        "result": result,
+        "win": choice == result,
+    }
+
+
+@pytest.mark.parametrize("choice", [0, 7, -1, "four", 3.14, None, True])
+def test_dice_roll_invalid(choice):
+    """Reject invalid guesses."""
+
+    with patch("games.random.randint"):
+        with pytest.raises(ValueError):
+            dice_roll(choice)
