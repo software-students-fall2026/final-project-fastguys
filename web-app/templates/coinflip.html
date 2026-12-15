@@ -7,6 +7,19 @@
         <h1>Coin Flip</h1>
         <div class="play-table">
             <div class="play-area">
+                {% if unplayed %}
+                    <form action="/coinflip/result" method="POST">
+                        <button type="submit" name="choice" value="heads">Heads</button>
+                        <button type="submit" name="choice" value="tails">Tails</button>
+                    </form>
+                {% elif won %}
+                    <h2>Victory! You chose {{player_choice}}. The flip was also {{actual_choice}}!</h2>
+                    <form action="/next" method="POST">
+                        <button type="submit">Next</button>
+                    </form>
+                {% else %}
+                    <h2>Loss! You chose {{player_choice}}. The flip was actually {{actual_choice}}!</h2>
+                {% endif %}
             </div>
         </div>
     </div>

@@ -1,21 +1,45 @@
 """Flask application for the FastGuys web interface."""
 
-import os
+import os, sys, importlib
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request, jsonify, redirect, url_for, session
 
 from db import connect
 
+sys.path.append(
+    os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+)
+
+runs = importlib.import_module("game-engine.runs")
+games = importlib.import_module("game-engine.games")
+
 app = Flask(__name__)
 
+app.secret_key = "test-key";
 GAME_ENGINE_URL = os.getenv("GAME_ENGINE_URL")
 db = connect()
-
 
 @app.route("/")
 def index():
     """Render the home page."""
     return render_template("index.html")
+
+@app.route("/start", methods=['POST'])
+def start():
+    """Start the game."""
+    player_name = request.form.get("player_name")
+    current_run = runs.start_run(player_name)
+    session["run_id"] = current_run["run_id"]
+
+    return redirect(url_for(current_run["current_game"]))
+
+@app.route("/next", methods=['POST'])
+def next_game():
+    """Go to next game."""
+
+@app.route("/game_over")
+def game_over():
+    """Handle when game is over, win or loss."""
 
 
 @app.route("/blackjack")
@@ -23,12 +47,21 @@ def blackjack():
     """Render the blackjack game."""
     return render_template("blackjack.html")
 
-
 @app.route("/coinflip")
 def coinflip():
     """Render the coinflip game."""
-    return render_template("coinflip.html")
+    return render_template("coinflip.html", unplayed=True)
 
+@app.route("/coinflip/result", methods=['POST'])
+def coinflip_result():
+    """Get player choice for coin flip."""
+    coin_side = request.form.get("choice")
+    result = games.coin_flip(coin_side)
+    return render_template("coinflip.html", 
+                           unplayed=False, 
+                           player_choice=result["player_choice"], 
+                           actual_choice=result["result"], 
+                           won=result["win"])
 
 @app.route("/diceroll")
 def diceroll():
@@ -36,15 +69,15 @@ def diceroll():
     return render_template("diceroll.html")
 
 
-@app.route("/rockpaperscissors")
-def rockpaperscissors():
+@app.route("/rps")
+def rps():
     """Render the rock,paper,scissors game."""
     return render_template("rockpaperscissors.html")
 
 
-@app.route("/roulette")
-def roulette():
-    """Render the roulette game."""
+@app.route("/lucky_number")
+def lucky_number():
+    """Render the lucky_number game."""
     return render_template("roulette.html")
 
 
