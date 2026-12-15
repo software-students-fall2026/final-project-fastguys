@@ -263,3 +263,41 @@ button {
     border: 5px solid #453f22;
 }
 
+.roulette .web-enclosure {
+    background: radial-gradient(
+        ellipse 60% 70% at center,
+        #3b2b56 0%,
+        #372049 65%,
+        #090013 100%
+    );
+}
+
+.roulette .play-table {
+    background: radial-gradient(
+        ellipse 60% 60% at center,
+        #7b689b 0%,
+        #796596 75%,
+        #291d30 100%
+    ) padding-box,
+    radial-gradient(
+            #887da1 0%,
+            #180427 70%,
+            #0f0117 100%
+        ) border-box;
+}
+
+.roulette .play-area
+{
+    border: 5px solid #442f55;
+}
+
+.roulette h1
+{
+    color: #a273cd;
+}
+
+.roulette button
+{
+    background-color: #7d5a92;
+    border: 5px solid #3b2245;
+}
