@@ -31,16 +31,26 @@ def rps(player_choice):
     }
 
 
-def dice_roll(player_choice):
-    """Roll a dice and check the player's outcome"""
+def guess_number(player_choice, upper_bound):
+    """Guess a number between from 1 to upper bound"""
     if isinstance(player_choice, bool) or not isinstance(player_choice, int):
-        raise ValueError("Choose an integer from 1 to 6")
-    if not 1 <= player_choice <= 6:
-        raise ValueError("Choose an integer from 1 to 6")
+        raise ValueError(f"Choose an integer from 1 to {upper_bound}")
+    if not 1 <= player_choice <= upper_bound:
+        raise ValueError(f"Choose an integer from 1 to {upper_bound}")
 
-    result = random.randint(1, 6)
+    result = random.randint(1, upper_bound)
     return {
         "player_choice": player_choice,
         "result": result,
         "win": player_choice == result,
     }
+
+
+def dice_roll(player_choice):
+    """Roll a dice and check the player's outcome"""
+    return guess_number(player_choice, 6)
+
+
+def lucky_number(player_choice):
+    """Pick a lucky number between 1 and 100"""
+    return guess_number(player_choice, 100)
