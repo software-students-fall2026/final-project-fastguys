@@ -145,3 +145,121 @@ button {
     background-color: #6a6969;
     border: 5px solid #353535;
 }
+
+.rockpaperscissors .web-enclosure {
+    background: radial-gradient(
+        ellipse 60% 70% at center,
+        #2b5630 0%,
+        #20492b 65%,
+        #001305 100%
+    );
+}
+
+.rockpaperscissors .play-table {
+    background: radial-gradient(
+        ellipse 60% 60% at center,
+        #749b68 0%,
+        #6b9665 75%,
+        #1d3020 100%
+    ) padding-box,
+    radial-gradient(
+            #89a17d 0%,
+            #0a2704 70%,
+            #031701 100%
+        ) border-box;
+}
+
+.rockpaperscissors .play-area
+{
+    border: 5px solid #36552f;
+}
+
+.rockpaperscissors h1
+{
+    color: #8acd73;
+}
+
+.rockpaperscissors button
+{
+    background-color: #5a9266;
+    border: 5px solid #2c4522;
+}
+
+.diceroll .web-enclosure {
+    background: radial-gradient(
+        ellipse 60% 70% at center,
+        #2b4c56 0%,
+        #203049 65%,
+        #000413 100%
+    );
+}
+
+.diceroll .play-table {
+    background: radial-gradient(
+        ellipse 60% 60% at center,
+        #68829b 0%,
+        #657c96 75%,
+        #1d2530 100%
+    ) padding-box,
+    radial-gradient(
+            #7d8fa1 0%,
+            #040d27 70%,
+            #010317 100%
+        ) border-box;
+}
+
+.diceroll .play-area
+{
+    border: 5px solid #2f3855;
+}
+
+.diceroll h1
+{
+    color: #738dcd;
+}
+
+.diceroll button
+{
+    background-color: #5a7192;
+    border: 5px solid #222e45;
+}
+
+.coinflip .web-enclosure {
+    background: radial-gradient(
+        ellipse 60% 70% at center,
+        #564f2b 0%,
+        #493f20 65%,
+        #130f00 100%
+    );
+}
+
+.coinflip .play-table {
+    background: radial-gradient(
+        ellipse 60% 60% at center,
+        #9b9368 0%,
+        #968765 75%,
+        #302c1d 100%
+    ) padding-box,
+    radial-gradient(
+            #a1987d 0%,
+            #272104 70%,
+            #171301 100%
+        ) border-box;
+}
+
+.coinflip .play-area
+{
+    border: 5px solid #554b2f;
+}
+
+.coinflip h1
+{
+    color: #cdb173;
+}
+
+.coinflip button
+{
+    background-color: #92855a;
+    border: 5px solid #453f22;
+}
+
