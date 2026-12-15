@@ -8,7 +8,6 @@ STAGES = [
     "rps",
     "dice_roll",
     "blackjack",
-    "roulette",
     "lucky_number",
 ]
 

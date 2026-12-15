@@ -62,5 +62,5 @@ def test_blackjack_stage_integration():
     }
 
     updated = play_blackjack_action(run_id, "stand")
-    assert updated["current_game"] == "roulette"
+    assert updated["current_game"] == "lucky_number"
     assert updated["rounds_cleared"] == 1
