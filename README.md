@@ -38,11 +38,14 @@ WEB_PORT=8000
 MONGO_URI=mongodb://mongodb:27017
 DB_NAME=one_in_a_million
 GAME_ENGINE_URL=http://game-engine:5001
+SECRET_KEY=
 ```
 
 `WEB_PORT` sets the port you open in your browser. Keep the service names `mongodb` and `game-engine` in the URLs so the web container can reach them.
 
-Keep `.env` out of Git. The server uses a private `SECRET_KEY` to sign sessions. If you leave it unset locally, restarting the web app invalidates existing sessions. The local setup needs no Docker Hub token, cloud credentials or starter data. MongoDB starts empty and keeps its files in the `mongo_data` volume.
+Leave `SECRET_KEY` empty for local play. The web app generates a temporary key, so restarting it invalidates browser sessions. Completed runs stay in MongoDB's `mongo_data` volume. No starter data, Docker Hub token or cloud account is needed for local play.
+
+For a new deployment, run `openssl rand -hex 32` once on the server. Put the resulting 64 hexadecimal characters after `SECRET_KEY=` in the server's private `.env`. Keep that value across deployments. Never commit `.env` or share the production key.
 
 ### 2. Start the services
 
