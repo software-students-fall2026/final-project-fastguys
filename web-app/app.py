@@ -101,8 +101,18 @@ def rps_result():
 @app.route("/lucky_number")
 def lucky_number():
     """Render the lucky_number game."""
-    return render_template("roulette.html")
+    return render_template("roulette.html", unplayed=True)
 
+@app.route("/lucky_number/result", methods=['POST'])
+def lucky_number_result():
+    """Get results for lucky number."""
+    lucky_choice = int(request.form.get("choice"))
+    result = games.lucky_number(lucky_choice)
+    return render_template("roulette.html", 
+                               unplayed=False, 
+                               player_choice=result["player_choice"], 
+                               actual_choice=result["result"], 
+                               won=result["win"])
 
 @app.route("/leaderboard")
 def leaderboard():

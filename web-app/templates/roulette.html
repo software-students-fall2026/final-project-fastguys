@@ -4,15 +4,15 @@
 
 <div class="roulette">
     <div class="web-enclosure">
-        <h1>Roulette</h1>
+        <h1>Lucky Number</h1>
         <div class="play-table">
             <div class="play-area">
                 {% if unplayed %}
                     <div class=".col-display">
-                        <h2>Choose heads or tails!</h2>
-                        <form action="/roulette/result" method="POST">
-                            <button type="text" name="choice" value="heads">Heads</button>
-                            <button type="submit" name="choice" value="tails">Tails</button>
+                        <h2>Choose a number between 1 and 100!</h2>
+                        <form action="/lucky_number/result" method="POST">
+                            <input type="text" name="choice" placeholder="Enter your lucky number here!" required> </button>
+                            <button type="submit">Lock In</button>
                         </form>
                     </div>
                 {% elif won %}
