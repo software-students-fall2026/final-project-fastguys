@@ -1,9 +1,14 @@
+"""Tests for the Flask application's routes."""
+
+# pylint: disable=redefined-outer-name
+
 import pytest
 import app as flask_app
 
 
 @pytest.fixture
 def client():
+    """Create a Flask test client for making HTTP requests."""
     flask_app.app.config["TESTING"] = True
     with flask_app.app.test_client() as client:
         yield client
@@ -11,6 +16,7 @@ def client():
 
 @pytest.fixture
 def active_run():
+    """Provide sample data for an active game run."""
     return {
         "run_id": "run123",
         "player_name": "James",
@@ -23,6 +29,7 @@ def active_run():
 
 @pytest.fixture
 def finished_run():
+    """Provide sample data for a completed game run."""
     return {
         "run_id": "run123",
         "player_name": "James",
@@ -111,3 +118,20 @@ def test_leaderboard(client, monkeypatch):
     response = client.get("/leaderboard")
 
     assert response.status_code == 200
+
+
+def test_play_round_engine_error(client, monkeypatch):
+    """An engine error is returned as a JSON error."""
+
+    def raise_error(run_id, choice):
+        raise flask_app.GameEngineError("Invalid game choice", status=400)
+
+    monkeypatch.setattr(flask_app.engine, "play_round", raise_error)
+
+    response = client.post(
+        "/api/runs/run123/play",
+        json={"choice": "invalid"},
+    )
+
+    assert response.status_code == 400
+    assert response.json["error"] == "Invalid game choice"
