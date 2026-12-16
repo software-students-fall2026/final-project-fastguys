@@ -1,14 +1,14 @@
 """Roguelike run state and stage progression for 1 in a Million."""
 
 import uuid
-from blackjack import hit, stand, start_blackjack
+from .blackjack import hit, stand, start_blackjack
 
 STAGES = [
-    "coin_flip",
+    "coinflip",
     "rps",
-    "dice_roll",
+    "diceroll",
     "blackjack",
-    "lucky_number",
+    "lucky_number"
 ]
 
 ACTIVE_RUNS = {}
