@@ -102,10 +102,7 @@ def api_play_round(run_id):
             else:
                 updated = advance_run(run_id, bool(outcome["win"]))
 
-            response = jsonify({
-                "outcome": outcome,
-                "run": _sanitize_run(updated)
-            }), 200
+            response = jsonify({"outcome": outcome, "run": _sanitize_run(updated)}), 200
 
         except ValueError as exc:
             response = jsonify({"error": str(exc)}), 400
