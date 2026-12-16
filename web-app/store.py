@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 PLAYERS = "players"
 RUNS = "runs"
 FINISHED = ("won", "lost")
+ROUNDS_TOTAL = 6
 MAX_NAME_LENGTH = 20
 
 
@@ -95,3 +96,22 @@ def runs_for_player(database, name):
     cursor = database[RUNS].find({"player_name": clean_name(name)}, {"_id": 0})
 
     return list(cursor.sort("finished_at", -1))
+
+
+def top_players(database, limit=10):
+    """Return the best players, ranked by how far they got.
+
+    Ties go to whoever needed fewer runs, then whoever joined first.
+    """
+
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+        raise ValueError("limit must be a positive whole number")
+
+    cursor = (
+        database[PLAYERS]
+        .find({"runs_played": {"$gt": 0}}, {"_id": 0})
+        .sort([("best_rounds", -1), ("runs_played", 1), ("joined_at", 1)])
+        .limit(limit)
+    )
+
+    return [{"rank": rank, **player} for rank, player in enumerate(cursor, start=1)]

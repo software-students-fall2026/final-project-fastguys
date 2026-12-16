@@ -3,8 +3,10 @@
 import os, sys, importlib
 
 from flask import Flask, render_template, request, jsonify, redirect, url_for, session
+from pymongo.errors import PyMongoError
 
 from db import connect
+from store import ROUNDS_TOTAL, top_players
 
 sys.path.append(
     os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -104,8 +106,16 @@ def lucky_number():
 
 @app.route("/leaderboard")
 def leaderboard():
-    """Render the leaderboard page."""
-    return render_template("leaderboard.html")
+    """Show the top players, or a message if the database is down."""
+
+    try:
+        players = top_players(db)
+    except PyMongoError:
+        return render_template("leaderboard.html", players=[], error=True), 503
+
+    return render_template(
+        "leaderboard.html", players=players, error=False, rounds_total=ROUNDS_TOTAL
+    )
 
 
 if __name__ == "__main__":
