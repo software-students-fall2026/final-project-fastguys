@@ -1,14 +1,73 @@
-"""Flask application for the game engine."""
+"""Flask API for the 1 in a Million game engine."""
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
+from runs import advance_run, get_run, play_blackjack_action, start_run
 
 app = Flask(__name__)
 
 
+def _sanitize_run(run):
+    """Remove the remaining card deck before returning run state over HTTP."""
+    clean = dict(run)
+    if clean.get("blackjack_state"):
+        bj = dict(clean["blackjack_state"])
+        bj.pop("deck", None)
+        clean["blackjack_state"] = bj
+    return clean
+
+
 @app.route("/health", methods=["GET"])
 def health():
-    """Return the health status of the game engine."""
+    """Health check endpoint."""
     return jsonify({"status": "good"}), 200
+
+
+@app.route("/api/run/start", methods=["POST"])
+def api_start_run():
+    """Start a new roguelike run."""
+    data = request.get_json(silent=True) or {}
+    player_name = data.get("player_name", "Player")
+    run = start_run(player_name)
+    return jsonify(_sanitize_run(run)), 201
+
+
+@app.route("/api/run/<run_id>", methods=["GET"])
+def api_get_run(run_id):
+    """Fetch the current state of an active or finished run."""
+    run = get_run(run_id)
+    if not run:
+        return jsonify({"error": "Run not found"}), 404
+    return jsonify(_sanitize_run(run)), 200
+
+
+@app.route("/api/run/<run_id>/result", methods=["POST"])
+def api_record_result(run_id):
+    """Record a win or loss for the current stage and advance the run."""
+    run = get_run(run_id)
+    if not run:
+        return jsonify({"error": "Run not found"}), 404
+
+    data = request.get_json(silent=True) or {}
+    if "won" not in data:
+        return jsonify({"error": "Missing 'won' boolean"}), 400
+
+    updated = advance_run(run_id, bool(data["won"]))
+    return jsonify(_sanitize_run(updated)), 200
+
+
+@app.route("/api/run/<run_id>/blackjack", methods=["POST"])
+def api_blackjack_action(run_id):
+    """Execute a 'hit' or 'stand' action during the Blackjack stage."""
+    data = request.get_json(silent=True) or {}
+    action = data.get("action")
+    if action not in ("hit", "stand"):
+        return jsonify({"error": "Action must be 'hit' or 'stand'"}), 400
+
+    updated = play_blackjack_action(run_id, action)
+    if not updated:
+        return jsonify({"error": "Run not active or not on Blackjack stage"}), 400
+
+    return jsonify(_sanitize_run(updated)), 200
 
 
 if __name__ == "__main__":
