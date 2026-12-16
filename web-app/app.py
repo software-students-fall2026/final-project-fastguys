@@ -9,26 +9,26 @@ from db import connect
 from game_client import GameEngineClient, GameEngineError
 from store import FINISHED, ROUNDS_TOTAL, clean_name, save_player, save_run, top_players
 
-sys.path.append(
-    os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-)
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 runs = importlib.import_module("game-engine.runs")
 games = importlib.import_module("game-engine.games")
 
 app = Flask(__name__)
 
-app.secret_key = "test-key";
+app.secret_key = "test-key"
 GAME_ENGINE_URL = os.getenv("GAME_ENGINE_URL")
 db = connect()
 engine = GameEngineClient(GAME_ENGINE_URL)
+
 
 @app.route("/")
 def index():
     """Render the home page."""
     return render_template("index.html")
 
-@app.route("/start", methods=['POST'])
+
+@app.route("/start", methods=["POST"])
 def start():
     """Start the game."""
     player_name = request.form.get("player_name")
@@ -37,9 +37,11 @@ def start():
 
     return redirect(url_for(current_run["current_game"]))
 
-@app.route("/next", methods=['POST'])
+
+@app.route("/next", methods=["POST"])
 def next_game():
     """Go to next game."""
+
 
 @app.route("/game_over")
 def game_over():
@@ -51,70 +53,87 @@ def blackjack():
     """Render the blackjack game."""
     return render_template("blackjack.html")
 
+
 @app.route("/coinflip")
 def coinflip():
     """Render the coinflip game."""
     return render_template("coinflip.html", unplayed=True)
 
-@app.route("/coinflip/result", methods=['POST'])
+
+@app.route("/coinflip/result", methods=["POST"])
 def coinflip_result():
     """Get player choice for coin flip."""
     coin_side = request.form.get("choice")
     result = games.coin_flip(coin_side)
-    return render_template("coinflip.html", 
-                           unplayed=False, 
-                           player_choice=result["player_choice"], 
-                           actual_choice=result["result"], 
-                           won=result["win"])
+    return render_template(
+        "coinflip.html",
+        unplayed=False,
+        player_choice=result["player_choice"],
+        actual_choice=result["result"],
+        won=result["win"],
+    )
+
 
 @app.route("/diceroll")
 def diceroll():
     """Render the dice roll game."""
     return render_template("diceroll.html", unplayed=True)
 
-@app.route("/diceroll/result", methods=['POST'])
+
+@app.route("/diceroll/result", methods=["POST"])
 def diceroll_result():
     """Get results for dice roll."""
     dice_choice = int(request.form.get("choice"))
     result = games.dice_roll(dice_choice)
-    return render_template("diceroll.html", 
-                               unplayed=False, 
-                               player_choice=result["player_choice"], 
-                               actual_choice=result["result"], 
-                               won=result["win"])
+    return render_template(
+        "diceroll.html",
+        unplayed=False,
+        player_choice=result["player_choice"],
+        actual_choice=result["result"],
+        won=result["win"],
+    )
+
 
 @app.route("/rps")
 def rps():
     """Render the rock,paper,scissors game."""
     return render_template("rockpaperscissors.html", unplayed=True)
 
-@app.route("/rps/result", methods=['POST'])
+
+@app.route("/rps/result", methods=["POST"])
 def rps_result():
     """Get results for rock, paper, scissors."""
     rps_choice = request.form.get("choice")
     result = games.rps(rps_choice)
-    return render_template("rockpaperscissors.html", 
-                               unplayed=False, 
-                               player_choice=result["player_choice"], 
-                               actual_choice=result["result"], 
-                               won=result["win"],
-                               tie=result["tie"])
+    return render_template(
+        "rockpaperscissors.html",
+        unplayed=False,
+        player_choice=result["player_choice"],
+        actual_choice=result["result"],
+        won=result["win"],
+        tie=result["tie"],
+    )
+
 
 @app.route("/lucky_number")
 def lucky_number():
     """Render the lucky_number game."""
     return render_template("roulette.html", unplayed=True)
 
-@app.route("/lucky_number/result", methods=['POST'])
+
+@app.route("/lucky_number/result", methods=["POST"])
 def lucky_number_result():
     """Get results for lucky number."""
     lucky_choice = int(request.form.get("choice"))
     result = games.lucky_number(lucky_choice)
-    return render_template("roulette.html", 
-                               unplayed=False, 
-                               player_choice=result["player_choice"], 
-                               actual_choice=result["result"], 
-                               won=result["win"])
+    return render_template(
+        "roulette.html",
+        unplayed=False,
+        player_choice=result["player_choice"],
+        actual_choice=result["result"],
+        won=result["win"],
+    )
+
 
 @app.route("/leaderboard")
 def leaderboard():
