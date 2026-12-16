@@ -88,31 +88,29 @@ def _validate_round_request(run_id):
 @app.route("/runs/<run_id>/play", methods=["POST"])
 def api_play_round(run_id):
     """Play the current stage of a run with a player choice."""
-    run = get_run(run_id)
-    if not run:
-        return jsonify({"error": "Run not found"}), 404
-    if run.get("status") != "active":
-        return jsonify({"error": "Run is already finished"}), 400
 
-    current_game = run.get("current_game")
-    game_fn = SINGLE_GAMES.get(current_game)
-    if not game_fn:
-        return jsonify({"error": "Current stage does not accept a single choice"}), 400
+    run, game_fn, choice, error = _validate_round_request(run_id)
 
-    data = request.get_json(silent=True) or {}
-    if "choice" not in data:
-        return jsonify({"error": "Missing 'choice'"}), 400
+    response = error
 
-    try:
-        outcome = game_fn(data["choice"])
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
+    if not error:
+        try:
+            outcome = game_fn(choice)
 
-    if outcome.get("tie"):
-        return jsonify({"outcome": outcome, "run": _sanitize_run(run)}), 200
+            if outcome.get("tie"):
+                updated = run
+            else:
+                updated = advance_run(run_id, bool(outcome["win"]))
 
-    updated = advance_run(run_id, bool(outcome["win"]))
-    return jsonify({"outcome": outcome, "run": _sanitize_run(updated)}), 200
+            response = jsonify({
+                "outcome": outcome,
+                "run": _sanitize_run(updated)
+            }), 200
+
+        except ValueError as exc:
+            response = jsonify({"error": str(exc)}), 400
+
+    return response
 
 
 @app.route("/runs/<run_id>/blackjack", methods=["POST"])
