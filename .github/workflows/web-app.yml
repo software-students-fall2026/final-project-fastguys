@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 env:
-  IMAGE_NAME: one-in-a-million-web-app
+  IMAGE_NAME: fastguys-web-app
 
 jobs:
   test:

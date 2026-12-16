@@ -30,6 +30,7 @@ services:
     ports:
       - "127.0.0.1:${WEB_PORT:-8000}:5000"
     environment:
+      SECRET_KEY: "${SECRET_KEY:-}"
       MONGO_URI: "${MONGO_URI:-mongodb://mongodb:27017}"
       DB_NAME: "${DB_NAME:-one_in_a_million}"
       GAME_ENGINE_URL: "${GAME_ENGINE_URL:-http://game-engine:5001}"
