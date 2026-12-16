@@ -24,6 +24,7 @@ services:
       retries: 5
 
   web-app:
+    image: "${WEB_APP_IMAGE:-one-in-a-million-web-app}"
     build:
       context: ./web-app
     ports:
