@@ -11,7 +11,7 @@ from store import FINISHED, ROUNDS_TOTAL, clean_name, save_player, save_run, top
 
 app = Flask(__name__)
 
-app.secret_key = "test-key"
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 GAME_ENGINE_URL = os.getenv("GAME_ENGINE_URL", "http://game-engine:5001")
 db = connect()
 engine = GameEngineClient(GAME_ENGINE_URL)

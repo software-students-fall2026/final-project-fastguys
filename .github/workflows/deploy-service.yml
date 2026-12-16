@@ -1,0 +1,44 @@
+name: Deploy service to DigitalOcean
+on:
+  workflow_call:
+    inputs:
+      service:
+        required: true
+        type: string
+    secrets:
+      DO_HOST:
+        required: true
+      DO_USER:
+        required: true
+      DO_SSH_KEY:
+        required: true
+      DO_KNOWN_HOSTS:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Deploy the published commit and wait for health
+        env:
+          SERVICE: ${{ inputs.service }}
+          HOST: ${{ secrets.DO_HOST }}
+          USERNAME: ${{ secrets.DO_USER }}
+          DEPLOY_KEY: ${{ secrets.DO_SSH_KEY }}
+          HOST_KEYS: ${{ secrets.DO_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -f "$dir/key" "$dir/hosts"; rmdir "$dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$dir/key"
+          printf '%s\n' "$HOST_KEYS" > "$dir/hosts"
+          unset DEPLOY_KEY
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/hosts" \
+            -i "$dir/key" "$USERNAME@$HOST" "$SERVICE $GITHUB_SHA"
