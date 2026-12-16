@@ -4,11 +4,13 @@
 [![Web app CI/CD][web-badge]][web-ci]
 [![Lint][lint-badge]][lint-ci]
 
-**How far can you get on a single run?** Call a coin flip, then try to win five more games in a row. One loss ends the run. A tie in Blackjack deals another hand.
+**[Play on DigitalOcean](http://162.243.51.92/)** · [Leaderboard](http://162.243.51.92/leaderboard)
 
-The [run tracker](game-engine/runs.py) defines six stages. The web interface is still in development.
+Enter a nickname and select **Play**. Try to clear all five stages in one run. A loss ends the run. Ties in Rock Paper Scissors and Blackjack let you try the same stage again.
 
-**Coin Flip → Rock Paper Scissors → Dice Roll → Blackjack → Roulette → Lucky Number**
+**Coin Flip → Rock Paper Scissors → Dice Roll → Blackjack → Lucky Number**
+
+The public demo uses HTTP. Choose a public nickname of up to 20 characters. Runs under the same name count toward the same score.
 
 ## Run locally
 
@@ -38,32 +40,26 @@ DB_NAME=one_in_a_million
 GAME_ENGINE_URL=http://game-engine:5001
 ```
 
-The web app uses `MONGO_URI` and `DB_NAME` for MongoDB. The three-service configuration uses `WEB_PORT` for the browser and `GAME_ENGINE_URL` for the engine inside Docker.
+`WEB_PORT` sets the port you open in your browser. Keep the service names `mongodb` and `game-engine` in the URLs so the web container can reach them.
 
-Keep `.env` out of Git. The local setup needs no Docker Hub token, cloud credentials or starter data. MongoDB starts empty and keeps its files in the `mongo_data` volume.
+Keep `.env` out of Git. The server uses a private `SECRET_KEY` to sign sessions. If you leave it unset locally, restarting the web app invalidates existing sessions. The local setup needs no Docker Hub token, cloud credentials or starter data. MongoDB starts empty and keeps its files in the `mongo_data` volume.
 
 ### 2. Start the services
 
 ```sh
 docker compose config --services
-docker compose up --build --wait
+docker compose build
+docker compose up -d --wait --wait-timeout 180
 docker compose ps
 ```
 
-Check the service names in the first command's output.
+Once `mongodb`, `game-engine` and `web-app` are healthy, open [localhost:8000](http://localhost:8000/). If the port is busy, change `WEB_PORT` to `8001` in `.env`, repeat the startup commands and open [localhost:8001](http://localhost:8001/).
 
-- **`mongodb` and `game-engine` only** — This is the current setup on `main`. Both services should become healthy. To open the web preview, follow the next section.
-- **All three services, including `web-app`** — Once the web Dockerfile is in place, open [localhost:8000](http://localhost:8000) when all three are healthy. If you changed `WEB_PORT`, use that port instead.
+### 3. Play a run
 
-### 3. Preview the web app on the two-service setup
+Choose **Play** to start a scored run. At Blackjack, select **Hit** to draw a card or **Stand** to finish your hand. In Lucky Number, guess an integer from 1 to 100.
 
-While the [web app Dockerfile](web-app/Dockerfile) is empty, you can preview the Flask pages using the Python image built for the game engine. Leave both services running. Run the following command from the repository root in a macOS or Linux shell or Windows PowerShell. It mounts the web source read-only and installs the extra dependencies in a temporary container.
-
-```sh
-docker compose run --rm --no-deps --env-from-file .env -p 127.0.0.1:8000:5000 -v "${PWD}/web-app:/web-app:ro" -w /web-app game-engine sh -c "python -m pip install pymongo requests && python app.py"
-```
-
-Open [localhost:8000](http://localhost:8000). The current [home page](web-app/templates/index.html) displays `test`. This confirms Flask is serving the template. Press **Ctrl+C** to stop the preview. If port 8000 is busy, change `8000` in the command and browser URL to `8001`.
+After a run, open [the local leaderboard](http://localhost:8000/leaderboard) on your chosen port. It ranks the top ten players by rounds cleared, then by fewest attempts, then by earliest join date.
 
 ## Check the services
 
@@ -76,10 +72,10 @@ docker compose exec -T game-engine python -c "from urllib.request import urlopen
 
 MongoDB should print `1`. The game engine should return `{"status":"good"}`. Both ports are internal to Docker. The engine serves `/health`, so a request to its root path can return 404.
 
-Try a coin flip directly in the running engine.
+Send a practice flip through the web API to check that it can reach the engine. This leaves the leaderboard unchanged.
 
 ```sh
-docker compose exec -T game-engine python -c "from games import coin_flip; print(coin_flip('heads'))"
+docker compose exec -T web-app python -c "import requests; r = requests.post('http://127.0.0.1:5000/api/games/coin_flip', json={'choice':'heads'}, timeout=10); r.raise_for_status(); print(r.json())"
 ```
 
 The result shows your call, the side that landed and whether you won. Change `heads` to `tails` to make the other call.
@@ -88,25 +84,30 @@ The result shows your call, the side that landed and whether you won. Change `he
 
 | Service | Responsibility | Container address |
 | --- | --- | --- |
-| [Web app](web-app/) | Flask pages for players and the leaderboard | `web-app:5000` in the three-service setup |
+| [Web app](web-app/) | Gunicorn serves the Flask pages and forwards moves to the engine | `web-app:5000` |
 | [Game engine](game-engine/) | Coin flips, Blackjack hands and run progression | `game-engine:5001` |
-| MongoDB | Planned storage for player records and completed runs | `mongodb:27017` |
+| MongoDB | Stores players, completed runs and leaderboard statistics | `mongodb:27017` |
 
 The engine currently keeps active runs in memory. Restarting the engine clears those runs, even when the MongoDB volume is preserved.
 
 ## Tests and builds
 
-To run the engine tests outside Docker, install Python 3.12 and [Pipenv](https://pipenv.pypa.io/en/latest/installation.html). Start in the repository root.
+To run both test suites outside Docker, install Python 3.12 and [Pipenv](https://pipenv.pypa.io/en/latest/installation.html). Start in the repository root.
 
 ```sh
 cd game-engine
 pipenv sync --dev
 pipenv run python -m coverage run --source=. --omit="tests/*" -m pytest tests
 pipenv run python -m coverage report -m --fail-under=80
+cd ../web-app
+pipenv sync --dev
+pipenv run python -m pytest --cov=. --cov-fail-under=80
 cd ..
 ```
 
-The [lint workflow][lint-ci] checks both Python folders with Black and Pylint. The project targets at least 80% test coverage per custom service. The web test suite and both publishing workflows are still in development. Build locally until a tagged image is available.
+The [lint workflow][lint-ci] checks both Python folders with Black and Pylint. The project targets at least 80% test coverage per custom service. Each service has its own workflow. Pull requests that change a service run tests and build its image. On a matching push to `main`, the workflow publishes the image to Docker Hub and requests a DigitalOcean deployment using the commit tag.
+
+Nginx forwards public requests to the web app on the Droplet at `127.0.0.1:8000`. MongoDB and the engine stay on the private Docker network.
 
 | Service | GitHub Actions | Docker Hub |
 | --- | --- | --- |
@@ -117,7 +118,7 @@ The [lint workflow][lint-ci] checks both Python folders with Black and Pylint. T
 
 If a service fails to start, inspect its logs. For example, use `docker compose logs --tail=50 game-engine`. Replace `game-engine` with the service name from `docker compose ps -a`.
 
-Stop the temporary web preview first if you started one. Then remove the Compose containers and network while keeping the database volume.
+Remove the Compose containers and network while keeping the database volume.
 
 ```sh
 docker compose down

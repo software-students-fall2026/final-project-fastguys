@@ -31,6 +31,10 @@ class FakeEngine:
         """Pretend to start a run."""
         return self._answer("start_run", player_name)
 
+    def get_run(self, run_id):
+        """Return the current stage for the browser."""
+        return self._answer("get_run", run_id)
+
     def play_round(self, run_id, choice):
         """Pretend to play a round."""
         return self._answer("play_round", run_id, choice)
@@ -145,13 +149,13 @@ def test_losing_round_saves_the_run(setup):
 def test_engine_answer_without_wrapper_is_also_saved(setup):
     """A bare run in the answer is understood too."""
 
-    setup.engine.answers["play_round"] = run_state("won", rounds=6)
+    setup.engine.answers["play_round"] = run_state("won", rounds=5)
 
     response = setup.http.post("/api/runs/r1/play", json={"choice": 7})
 
     assert response.get_json()["saved"] is True
     assert response.get_json()["status"] == "won"
-    assert get_player(setup.db, "Jay")["best_rounds"] == 6
+    assert get_player(setup.db, "Jay")["best_rounds"] == 5
 
 
 def test_save_problem_is_reported_not_crashed(setup, monkeypatch):
@@ -229,3 +233,70 @@ def test_engine_errors_reach_the_page(setup):
     assert [response.status_code for response in responses] == [503] * 4
     assert all("not reachable" in r.get_json()["error"] for r in responses)
     assert len(setup.engine.calls) == 4
+
+
+def test_browser_loss_shows_saved_score(setup):
+    """End a run, open the scoreboard and count the result only once."""
+    start = run_state("active", rounds=0)
+    start["current_game"] = "coin_flip"
+    setup.engine.answers["start_run"] = start
+    page = setup.http.post("/start", data={"player_name": "Jay"}, follow_redirects=True)
+    assert b"Choose heads or tails" in page.data
+
+    lost = run_state("lost", rounds=0)
+    setup.engine.answers["play_round"] = {
+        "outcome": {"player_choice": "heads", "result": "tails", "win": False},
+        "run": lost,
+    }
+    page = setup.http.post("/coinflip/result", data={"choice": "heads"})
+    assert b'href="/game_over"' in page.data
+    assert b'href="/"' in page.data
+
+    setup.engine.answers["get_run"] = lost
+    board = setup.http.get("/game_over")
+    assert b"Jay cleared 0 of 5 rounds" in board.data
+    assert get_player(setup.db, "Jay")["runs_played"] == 1
+
+
+def test_browser_blackjack_and_final_round(setup):
+    """Play a hand and follow the winning run through Lucky Number."""
+    with setup.http.session_transaction() as session:
+        session["run_id"] = "r1"
+
+    hand = run_state("active", rounds=3)
+    hand["current_game"] = "blackjack"
+    hand["blackjack_state"] = {
+        "player_hand": [
+            {"rank": "K", "suit": "Hearts"},
+            {"rank": "9", "suit": "Clubs"},
+        ],
+        "player_total": 19,
+        "dealer_hand": [{"rank": "7", "suit": "Diamonds"}],
+        "status": "playing",
+    }
+    setup.engine.answers["get_run"] = hand
+    page = setup.http.get("/blackjack")
+    assert b"K of Hearts" in page.data
+    assert b'value="hit"' in page.data
+    assert b'value="stand"' in page.data
+
+    final = run_state("active", rounds=4)
+    final["current_game"] = "lucky_number"
+    setup.engine.answers["blackjack_move"] = final
+    page = setup.http.post("/blackjack", data={"action": "stand"})
+    assert setup.engine.calls[-1] == ("blackjack_move", "r1", "stand")
+    assert b'href="/next"' in page.data
+
+    setup.engine.answers["get_run"] = final
+    page = setup.http.get("/next", follow_redirects=True)
+    assert b"Choose a number between 1 and 100" in page.data
+    won = run_state("won", rounds=5)
+    setup.engine.answers["play_round"] = {
+        "outcome": {"player_choice": 42, "result": 42, "win": True},
+        "run": won,
+    }
+    page = setup.http.post("/lucky_number/result", data={"choice": "42"})
+    assert setup.engine.calls[-1] == ("play_round", "r1", 42)
+    assert b'href="/game_over"' in page.data
+    setup.engine.answers["get_run"] = won
+    assert b"5 of 5 rounds" in setup.http.get("/game_over").data

@@ -133,12 +133,12 @@ def test_best_rounds_keeps_the_highest():
 
     save_run(database, finished_run("r1", rounds=4))
     save_run(database, finished_run("r2", rounds=1))
-    save_run(database, finished_run("r3", rounds=6, status="won"))
+    save_run(database, finished_run("r3", rounds=5, status="won"))
 
     player = get_player(database, "Jay")
 
     assert player["runs_played"] == 3
-    assert player["best_rounds"] == 6
+    assert player["best_rounds"] == 5
     assert runs_for_player(database, "Jay")[0]["status"] in ("won", "lost")
 
 

@@ -96,6 +96,7 @@ button {
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-direction: column;
 
     width: 100%;
     max-width: 1130px;
@@ -300,4 +301,137 @@ button {
 {
     background-color: #7d5a92;
     border: 5px solid #3b2245;
+}
+
+.game-links, .hand-panel form, .cards {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1.5rem auto;
+}
+
+.hand-panel, .game-links a {
+    background: #201815;
+    color: #fff;
+    padding: 1rem;
+    border-radius: 12px;
+}
+
+.hand-panel {
+    width: min(100%, 38rem);
+    padding: 2rem;
+    border: 2px solid #cda973;
+}
+
+.hand-panel a {
+    display: block;
+    margin-top: 1rem;
+    color: #ffdfa8;
+}
+
+.hand-panel button {
+    width: 10rem;
+    color: white;
+    cursor: pointer;
+    margin: 0;
+}
+
+.cards li {
+    list-style: none;
+    padding: 1.25rem .75rem;
+    color: #251910;
+    border-radius: 6px;
+    background: #fffaee;
+}
+
+.scores {
+    color: #fff7e8;
+    gap: 1.25rem;
+}
+
+.scores h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 7vw, 4rem);
+}
+
+.scores a {
+    color: #ffdfa8;
+}
+
+.leaderboard {
+    width: min(100%, 44rem);
+    border-collapse: collapse;
+    background: #261815;
+    font-variant-numeric: tabular-nums;
+}
+
+.leaderboard th, .leaderboard td {
+    border-bottom: 1px solid #694438;
+    padding: clamp(.5rem, 2vw, 1rem);
+}
+
+.leaderboard th {
+    background: #cda973;
+    color: #251910;
+}
+
+.leaderboard td:nth-child(2) {
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.home .col-display a {
+    color: #151515;
+    padding: .4rem .8rem;
+}
+
+.home input, .roulette input {
+    font: inherit;
+    width: min(100%, 15rem);
+    border: 1px solid #423934;
+    border-radius: .4rem;
+    padding: .65rem;
+}
+
+@media (max-width: 800px) {
+    .web-enclosure {
+        padding: 1rem;
+    }
+
+    .web-enclosure h1 {
+        font-size: 2.25rem;
+    }
+
+    .play-table, .play-area {
+        height: auto;
+        border-radius: 2rem;
+        border-width: 4px;
+        padding: .75rem;
+    }
+
+    .home .dual-display {
+        flex-direction: column;
+    }
+
+    .vertical-line {
+        width: 100%;
+        height: 1px;
+        margin-bottom: 1rem;
+    }
+
+    .play-area button {
+        margin: .75rem auto;
+        width: min(58vw, 15rem);
+        height: 3.5rem;
+    }
+
+    .diceroll .play-area button {
+        width: 25vw;
+        margin: .5rem;
+    }
+
+    .leaderboard {
+        font-size: .875rem;
+    }
 }

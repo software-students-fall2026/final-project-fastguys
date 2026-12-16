@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 PLAYERS = "players"
 RUNS = "runs"
 FINISHED = ("won", "lost")
-ROUNDS_TOTAL = 6
+ROUNDS_TOTAL = 5
 MAX_NAME_LENGTH = 20
 
 

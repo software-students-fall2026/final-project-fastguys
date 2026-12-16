@@ -8,7 +8,7 @@
         <div class="play-table">
             <div class="play-area">
                 {% if unplayed %}
-                    <div class=".col-display">
+                    <div class="col-display">
                             <h2>Choose rock, paper, or scissors!</h2>
                         <form action="/rps/result" method="POST">
                             <button type="submit" name="choice" value="rock">Rock</button>
@@ -17,7 +17,7 @@
                         </form>
                     </div>
                 {% elif tie %}
-                    <div class=".col-display">
+                    <div class="col-display">
                         <h2>Tied! Choose again!</h2>
                         <form action="/rps/result" method="POST">
                             <button type="submit" name="choice" value="rock">Rock</button>
@@ -26,15 +26,14 @@
                         </form>
                     </div>
                 {% elif won %}
-                    <div class=".col-display">
+                    <div class="col-display">
                         <h2>Victory! You chose {{player_choice}}. The opponent chose {{actual_choice}}!</h2>
-                        <form action="/next" method="POST">
-                            <button type="submit">Next</button>
-                        </form>
                     </div>
                 {% else %}
                     <h2>Loss! You chose {{player_choice}}. The opponent chose {{actual_choice}}!</h2>
                 {% endif %}
+                {% set replay = 'rps' %}
+                {% include '_result_links.html' %}
             </div>
         </div>
     </div>
