@@ -131,7 +131,9 @@ def blackjack():
 @app.route("/coinflip")
 def coinflip():
     """Render the coinflip game."""
-    return render_template("coinflip.html", unplayed=True, in_run=bool(session.get("run_id")))
+    return render_template(
+        "coinflip.html", unplayed=True, in_run=bool(session.get("run_id"))
+    )
 
 
 @app.route("/coinflip/result", methods=["POST"])
@@ -153,7 +155,9 @@ def coinflip_result():
 @app.route("/diceroll")
 def diceroll():
     """Render the dice roll game."""
-    return render_template("diceroll.html", unplayed=True, in_run=bool(session.get("run_id")))
+    return render_template(
+        "diceroll.html", unplayed=True, in_run=bool(session.get("run_id"))
+    )
 
 
 @app.route("/diceroll/result", methods=["POST"])
@@ -200,7 +204,9 @@ def rps_result():
 @app.route("/lucky_number")
 def lucky_number():
     """Render the lucky_number game."""
-    return render_template("roulette.html", unplayed=True, in_run=bool(session.get("run_id")))
+    return render_template(
+        "roulette.html", unplayed=True, in_run=bool(session.get("run_id"))
+    )
 
 
 @app.route("/lucky_number/result", methods=["POST"])
