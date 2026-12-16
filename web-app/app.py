@@ -66,14 +66,35 @@ def coinflip_result():
 @app.route("/diceroll")
 def diceroll():
     """Render the dice roll game."""
-    return render_template("diceroll.html")
+    return render_template("diceroll.html", unplayed=True)
 
+@app.route("/diceroll/result", methods=['POST'])
+def diceroll_result():
+    """Get results for dice roll."""
+    dice_choice = int(request.form.get("choice"))
+    result = games.dice_roll(dice_choice)
+    return render_template("diceroll.html", 
+                               unplayed=False, 
+                               player_choice=result["player_choice"], 
+                               actual_choice=result["result"], 
+                               won=result["win"])
 
 @app.route("/rps")
 def rps():
     """Render the rock,paper,scissors game."""
-    return render_template("rockpaperscissors.html")
+    return render_template("rockpaperscissors.html", unplayed=True)
 
+@app.route("/rps/result", methods=['POST'])
+def rps_result():
+    """Get results for rock, paper, scissors."""
+    rps_choice = request.form.get("choice")
+    result = games.rps(rps_choice)
+    return render_template("rockpaperscissors.html", 
+                               unplayed=False, 
+                               player_choice=result["player_choice"], 
+                               actual_choice=result["result"], 
+                               won=result["win"],
+                               tie=result["tie"])
 
 @app.route("/lucky_number")
 def lucky_number():
