@@ -21,7 +21,6 @@ def active_run():
     }
 
 
-
 @pytest.fixture
 def finished_run():
     return {
