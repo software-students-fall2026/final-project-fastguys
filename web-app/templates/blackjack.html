@@ -1,15 +1,39 @@
-{% extends 'base.html' %} 
+{% extends 'base.html' %}
 
 {% block container %}
-
-<div class="blackjack">
-    <div class="web-enclosure">
-        <h1>Blackjack</h1>
-        <div class="play-table">
-            <div class="play-area">
-            </div>
-        </div>
+<div class="blackjack web-enclosure">
+    <h1>Blackjack</h1>
+    <div class="hand-panel">
+        {% if run and run.status == "lost" %}
+            <h2>Run over</h2>
+            {% if state %}
+                <p>You scored {{ state.player_total }}. Dealer scored {{ state.dealer_total }}.</p>
+            {% endif %}
+            <a href="{{ url_for('game_over') }}">See leaderboard</a>
+        {% elif run and run.current_game == "blackjack" and state %}
+            <h2>Your hand &middot; {{ state.player_total }}</h2>
+            <ul class="cards">
+                {% for card in state.player_hand %}
+                    <li>{{ card.rank }} of {{ card.suit }}</li>
+                {% endfor %}
+            </ul>
+            <p>Dealer shows {{ state.dealer_hand[0].rank }} of {{ state.dealer_hand[0].suit }}.</p>
+            <form action="{{ url_for('blackjack') }}" method="post">
+                {% if state.status == "blackjack" %}
+                    <button name="action" value="stand">Claim blackjack</button>
+                {% else %}
+                    <button name="action" value="hit">Hit</button>
+                    <button name="action" value="stand">Stand</button>
+                {% endif %}
+            </form>
+            <p>Get closer to 21 than the dealer without going over. A tie deals a new hand.</p>
+        {% elif run and run.status == "active" %}
+            {% if run.current_game == "lucky_number" %}<h2>You won the hand!</h2>{% endif %}
+            <a href="{{ url_for('next_game') }}">Continue your run</a>
+        {% else %}
+            <p>Blackjack is round four. Start a run and clear the first three games to play.</p>
+        {% endif %}
+        <a href="{{ url_for('index') }}">Back to home</a>
     </div>
 </div>
-
 {% endblock %}

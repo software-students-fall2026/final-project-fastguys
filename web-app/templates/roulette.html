@@ -8,23 +8,22 @@
         <div class="play-table">
             <div class="play-area">
                 {% if unplayed %}
-                    <div class=".col-display">
+                    <div class="col-display">
                         <h2>Choose a number between 1 and 100!</h2>
                         <form action="/lucky_number/result" method="POST">
-                            <input type="text" name="choice" placeholder="Enter your lucky number here!" required> </button>
+                            <input type="number" min="1" max="100" name="choice" required>
                             <button type="submit">Lock In</button>
                         </form>
                     </div>
                 {% elif won %}
-                    <div class=".col-display">
+                    <div class="col-display">
                         <h2>Victory! You chose {{player_choice}}. The lucky number was also {{actual_choice}}!</h2>
-                        <form action="/next" method="POST">
-                            <button type="submit">Next</button>
-                        </form>
                     </div>
                 {% else %}
                     <h2>Loss! You chose {{player_choice}}. The lucky number was actually {{actual_choice}}!</h2>
                 {% endif %}
+                {% set replay = 'lucky_number' %}
+                {% include '_result_links.html' %}
             </div>
         </div>
     </div>

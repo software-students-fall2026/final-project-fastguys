@@ -1,0 +1,15 @@
+{% if not unplayed and not (tie | default(false)) %}
+    <nav class="game-links" aria-label="After this game">
+        {% if in_run %}
+            {% if won and run.status == "active" %}
+                <a href="{{ url_for('next_game') }}">Next round</a>
+            {% else %}
+                <a href="{{ url_for('game_over') }}">Leaderboard</a>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for(replay) }}">Play again</a>
+            <a href="{{ url_for('leaderboard') }}">Leaderboard</a>
+        {% endif %}
+        <a href="{{ url_for('index') }}">Home</a>
+    </nav>
+{% endif %}

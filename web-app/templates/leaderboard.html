@@ -1,7 +1,14 @@
 {% extends "base.html" %}
 
 {% block container %}
+<main class="web-enclosure scores">
 <h1>Leaderboard</h1>
+{% if run and run.status in ("won", "lost") %}
+<p class="summary">
+    {% if run.status == "won" %}You won!{% else %}Run over.{% endif %}
+    {{ run.player_name }} cleared {{ run.rounds_cleared }} of {{ rounds_total }} rounds.
+</p>
+{% endif %}
 
 {% if error %}
 <p class="message">The leaderboard is not available right now. Please try again soon.</p>
@@ -31,4 +38,5 @@
 {% endif %}
 
 <p><a href="{{ url_for('index') }}">Back to home</a></p>
+</main>
 {% endblock %}

@@ -26,7 +26,7 @@ def add_run(database, run_id, name, rounds, joined=None):
             "run_id": run_id,
             "player_name": name,
             "rounds_cleared": rounds,
-            "status": "won" if rounds == 6 else "lost",
+            "status": "won" if rounds == 5 else "lost",
         },
     )
 
@@ -87,7 +87,7 @@ def test_limit_and_players_without_runs():
 
     save_player(database, "Lurker")
     for number in range(12):
-        add_run(database, f"r{number}", f"Player {number}", number % 7)
+        add_run(database, f"r{number}", f"Player {number}", number % 6)
 
     assert len(top_players(database)) == 10
     assert len(top_players(database, limit=3)) == 3
@@ -110,15 +110,15 @@ def test_page_shows_ranked_players(client):
     """The leaderboard page lists players in order."""
 
     add_run(client.db, "r1", "Ava", 2)
-    add_run(client.db, "r2", "Ben", 6)
+    add_run(client.db, "r2", "Ben", 5)
 
     response = client.http.get("/leaderboard")
     page = response.get_data(as_text=True)
 
     assert response.status_code == 200
     assert page.index("Ben") < page.index("Ava")
-    assert "6 of 6 rounds" in page
-    assert "2 of 6 rounds" in page
+    assert "5 of 5 rounds" in page
+    assert "2 of 5 rounds" in page
 
 
 def test_page_with_no_runs_yet(client):
@@ -154,4 +154,4 @@ def test_player_names_are_escaped(client):
 
     assert "&lt;b&gt;Hacker&lt;/b&gt;" in page
     assert "<b>Hacker</b>" not in page
-    assert "3 of 6 rounds" in page
+    assert "3 of 5 rounds" in page
